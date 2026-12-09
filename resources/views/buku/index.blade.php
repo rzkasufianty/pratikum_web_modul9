@@ -7,11 +7,33 @@
 <body>
     <h1>Daftar Buku</h1>
     <p>Masuk sebagai {{ auth()->user()->name }} ({{ auth()->user()->role }})</p>
-
     <form method="POST" action="{{ route('logout') }}">
         @csrf
         <button type="submit">Keluar</button>
     </form>
+
+    <form method="GET" action="{{ route('buku.index') }}">
+        <p>Cari judul <input name="cari" value="{{ $cari }}"></p>
+        <p>Kategori
+            <select name="kategori_id">
+                <option value="">Semua</option>
+                @foreach ($kategoris as $kategori)
+                    <option value="{{ $kategori->id }}" @selected((string)$kategoriId === (string)$kategori->id)>
+                        {{ $kategori->nama }}
+                    </option>
+                @endforeach
+            </select>
+        </p>
+        <button type="submit">Terapkan</button>
+    </form>
+
+    @if ($errors->any())
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    @endif
 
     @can('kelola-buku')
         <p><a href="{{ route('buku.create') }}">Tambah Buku</a></p>
@@ -30,7 +52,7 @@
                 <th>Aksi</th>
             @endcan
         </tr>
-        @foreach ($bukus as $buku)
+        @forelse ($bukus as $buku)
             <tr>
                 <td>{{ $buku->kode }}</td>
                 <td>{{ $buku->judul }}</td>
@@ -46,7 +68,11 @@
                     </td>
                 @endcan
             </tr>
-        @endforeach
+        @empty
+            <tr>
+                <td colspan="{{ auth()->user()->can('kelola-buku') ? 4 : 3 }}">Buku tidak ditemukan.</td>
+            </tr>
+        @endforelse
     </table>
 </body>
 </html>
